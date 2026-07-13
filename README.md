@@ -1,5 +1,3 @@
-# NovClass
-NovClass
 # NovClass: Multi-Level Novelty Classification for Academic Papers
 
 > Core implementation and sample data for automatic multi-level novelty classification of academic papers.
