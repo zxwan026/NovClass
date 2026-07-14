@@ -8,7 +8,7 @@ NovClass identifies different types of novelty expressed in paper titles and abs
 
 ---
 
-##🔍Overview
+## 🔍Overview
 
 Novelty is an important dimension for understanding the innovative contributions of academic papers. However, novelty can take different forms and be expressed at different levels of granularity.
 
