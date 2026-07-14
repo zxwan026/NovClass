@@ -8,7 +8,7 @@ NovClass identifies different types of novelty expressed in paper titles and abs
 
 ---
 
-## 🔍Overview
+## 🔍 Overview
 
 Novelty is an important dimension for understanding the innovative contributions of academic papers. However, novelty can take different forms and be expressed at different levels of granularity.
 
@@ -53,12 +53,12 @@ NovClass/
 │   ├── sample.csv
 │   └── sample.jsonl
 ├── scripts/
-    ├── run_pretrained_language_models.sh
-    └── run_large_language_models_train.sh
+│   ├── run_llm_train.sh
+│   └── run_plm_train_evaluate.sh
 └── src/
-    ├── pretrained_language_models.py
-    ├── large_language_models_train.py
-    └── large_language_models_evaluate.py
+    ├── llm_evaluate.py
+    ├── llm_train.py
+    └── plm_train_evaluate.py
 ```
 
 ---
@@ -83,7 +83,7 @@ This repository provides representative implementations for two model families.
 | Model Family | Implementation | Task |
 |---|---|---|
 | Pre-trained language model | RoBERTa-base, BERT-base, SciBERT | Multi-level novelty classification |
-| Large language model | DeepSeek LLM 7B Base, Qwen3-8B, Llama 3.1 8B Instruct | Multi-level novelty classification |
+| Large language model | DeepSeek LLM 7B Base, Qwen3-8B-Instruct, Llama 3.1 8B Instruct | Multi-level novelty classification |
 
 This repository implements the same multi-level novelty classification task using two model families: pre-trained language models and large language models.
 
@@ -93,30 +93,35 @@ Both model families are used for:
 - second-level method innovation classification, including proposed, improvement, and application;
 - second-level theory innovation classification, including proposed, improvement, and application.
 
-###  Pre-trained Language Model
+### Pre-trained Language Model
 
-`src/pretrained_language_models.py` provides the training and evaluation pipeline for RoBERTa-base, BERT-base, and SciBERT.
+`src/plm_train_evaluate.py` provides the training and evaluation pipeline for RoBERTa-base, BERT-base, and SciBERT.
 
 
 
-###  Large Language Model
+### Large Language Model
 
-`src/large_language_models_train.py` provides the LoRA/QLoRA fine-tuning pipeline for instruction-tuned large language models.
+`src/llm_train.py` provides the LoRA/QLoRA fine-tuning pipeline for large language models.
 
-`src/large_language_models_evaluate.py` loads the base model and the trained LoRA adapter, generates first- and second-level novelty classification results, and calculates evaluation metrics.
+`src/llm_evaluate.py` loads the base model and the trained LoRA adapter, generates first- and second-level novelty classification results, and calculates evaluation metrics.
 
 
 Both model families are evaluated using precision, recall, and F1 score at the category and overall levels.
+
+---
+
 ## 🧾 Data Format
 
 ### CSV Format
 
 The `data/sample.csv` file demonstrates the data structure used for pre-trained language model experiments.
 
-Each row represents one academic paper. The `title+abstract` column contains the paper title and abstract, while the remaining columns contain binary novelty labels.
+Each row represents one academic paper. The `id` column provides the sample identifier, the `article_doi` column contains the article DOI, and the `title+abstract` column contains the combined paper title and abstract. The novelty label columns use binary values to indicate whether each novelty category is present.
 
 | Column | Description |
 |---|---|
+| `id` | The sample identifier |
+| `article_doi` | The DOI of the academic paper |
 | `title+abstract` | The combined title and abstract of the paper |
 | `new-method` | First-level method innovation label |
 | `new-theory` | First-level theory innovation label |
@@ -166,18 +171,23 @@ The exact package versions may be adjusted according to the local CUDA, PyTorch,
 
 Before running the pre-trained language model script, prepare the following CSV files according to the structure demonstrated in `data/sample.csv`:
 
-data/train.csv  
-data/validation.csv  
+```text
+data/train.csv
+data/validation.csv
 data/test.csv
+```
 
 The training configuration is provided in:
 
-`scripts/run_pretrained_language_models.sh`
+```text
+scripts/run_plm_train_evaluate.sh
+```
 
 Run the script from the repository root directory:
 
 ```bash
-bash scripts/run_pretrained_language_models.sh
+bash scripts/run_plm_train_evaluate.sh
+```
 
 The script trains and evaluates:
 
@@ -193,21 +203,21 @@ The complete training, validation, and test CSV files are not included in this r
 
 ### Fine-Tune a Large Language Model
 
-Prepare the training and validation files according to the structure demonstrated in `data/sample.jsonl`.
+Prepare the training and test JSONL files according to the structure demonstrated in `data/sample.jsonl`.
 
 The complete training command and hyperparameter settings are provided in:
 
 ```text
-scripts/run_large_language_models_train.sh
+scripts/run_llm_train.sh
 ```
 
 Run the script from the repository root directory:
 
 ```bash
-bash scripts/run_large_language_models_train.sh
+bash scripts/run_llm_train.sh
 ```
 
-The model identifier, dataset paths, and output directory in the script should be modified according to the local computing environment.
+The model identifier, training and test data paths, and output directory in the script should be modified according to the local computing environment.
 
 The `data/sample.jsonl` file is provided only to demonstrate the required data structure and should not be treated as a complete training dataset.
 
@@ -216,7 +226,7 @@ The `data/sample.jsonl` file is provided only to demonstrate the required data s
 
 ### Evaluate a Fine-Tuned Large Language Model
 
-Before running the evaluation script, modify the following configuration in `src/large_language_models_evaluate.py`:
+Before running the evaluation script, modify the following configuration in `src/llm_evaluate.py`:
 
 ```python
 BASE_MODEL_DIR = "meta-llama/Meta-Llama-3.1-8B-Instruct"
@@ -233,7 +243,7 @@ VAL_PATH = DATA_DIR / "sample.jsonl"
 Then run:
 
 ```bash
-python src/large_language_models_evaluate.py
+python src/llm_evaluate.py
 ```
 
 The script generates prediction records and calculates per-class, micro-averaged, and macro-averaged evaluation metrics.
