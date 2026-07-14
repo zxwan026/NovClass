@@ -44,7 +44,7 @@ Result innovation is not further divided into second-level subcategories.
 
 ---
 
-##🗂️ Repository Structure
+## 🗂️ Repository Structure
 
 ```text
 NovClass/
