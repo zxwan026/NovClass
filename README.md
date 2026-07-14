@@ -8,11 +8,14 @@ NovClass identifies different types of novelty expressed in paper titles and abs
 
 ---
 
-## Overview
+##🔍Overview
 
 Novelty is an important dimension for understanding the innovative contributions of academic papers. However, novelty can take different forms and be expressed at different levels of granularity.
 
 This project develops NovClass, a multi-level novelty taxonomy for systematically identifying and organizing different types of novelty in academic papers. It also evaluates the effectiveness of pre-trained language models and large language models for automatic novelty classification.
+
+
+Given the title and abstract of an academic paper, the models perform first-level multi-label classification and, where applicable, branch-specific second-level single-label classification. A paper may contain multiple first-level novelty types, while each applicable method or theory innovation category is assigned one corresponding second-level subcategory.
 
 ### First-Level Categories
 
@@ -38,12 +41,10 @@ Theory innovation is further divided into:
 
 Result innovation is not further divided into second-level subcategories.
 
-Given the title and abstract of an academic paper, the models perform first-level multi-label classification and, where applicable, branch-specific second-level single-label classification. A paper may contain multiple first-level novelty types, while each applicable method or theory innovation category is assigned one corresponding second-level subcategory.
-
 
 ---
 
-## Repository Structure
+##🗂️ Repository Structure
 
 ```text
 NovClass/
@@ -52,7 +53,8 @@ NovClass/
 │   ├── sample.csv
 │   └── sample.jsonl
 ├── scripts/
-│   └── run_large_language_models_train.sh
+    ├── run_pretrained_language_models.sh
+    └── run_large_language_models_train.sh
 └── src/
     ├── pretrained_language_models.py
     ├── large_language_models_train.py
@@ -128,7 +130,6 @@ Each row represents one academic paper. The `title+abstract` column contains the
 
 The value `1` indicates that the corresponding novelty category is present, while `0` indicates that it is absent.
 
-A paper may contain more than one first-level novelty category. Therefore, the first-level labels are not mutually exclusive.
 
 ---
 
@@ -147,7 +148,7 @@ Each line contains one independent JSON object with the following fields:
 ---
 
 
-## Installation
+##💡 Installation
 
 Install the required Python packages:
 
@@ -165,17 +166,18 @@ The exact package versions may be adjusted according to the local CUDA, PyTorch,
 
 Before running the pre-trained language model script, prepare the following CSV files according to the structure demonstrated in `data/sample.csv`:
 
-```text
-data/train.csv
-data/validation.csv
+data/train.csv  
+data/validation.csv  
 data/test.csv
-```
+
+The training configuration is provided in:
+
+`scripts/run_pretrained_language_models.sh`
 
 Run the script from the repository root directory:
 
 ```bash
-python src/pretrained_language_models.py
-```
+bash scripts/run_pretrained_language_models.sh
 
 The script trains and evaluates:
 
