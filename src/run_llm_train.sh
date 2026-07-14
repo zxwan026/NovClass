@@ -1,0 +1,44 @@
+```bash
+python src/llm_train.py \
+  --model_name_or_path meta-llama/Meta-Llama-3.1-8B-Instruct \
+  --seed 100 \
+  --train_path /path/to/train.jsonl \
+  --test_path /path/to/test.jsonl \
+  --add_special_tokens False \
+  --append_concat_token False \
+  --splits train,test \
+  --max_seq_len 2048 \
+  --max_src_length 2500 \
+  --num_train_epochs 3 \
+  --logging_steps 50 \
+  --log_level info \
+  --logging_strategy steps \
+  --eval_strategy epoch \
+  --save_strategy steps \
+  --save_steps 500 \
+  --bf16 True \
+  --packing False \
+  --learning_rate 1e-4 \
+  --lr_scheduler_type cosine \
+  --weight_decay 1e-4 \
+  --warmup_ratio 0.0 \
+  --max_grad_norm 1.0 \
+  --output_dir outputs/llama_output \
+  --per_device_train_batch_size 1 \
+  --per_device_eval_batch_size 1 \
+  --gradient_accumulation_steps 1 \
+  --gradient_checkpointing True \
+  --use_reentrant False \
+  --use_liger_kernel False \
+  --use_flash_attn False \
+  --use_peft_lora True \
+  --lora_r 8 \
+  --lora_alpha 16 \
+  --lora_dropout 0.1 \
+  --lora_target_modules q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj \
+  --use_4bit_quantization True \
+  --use_nested_quant True \
+  --bnb_4bit_quant_type nf4 \
+  --bnb_4bit_compute_dtype bfloat16 \
+  --bnb_4bit_quant_storage_dtype bfloat16
+```
