@@ -10,9 +10,9 @@ NovClass identifies different types of novelty expressed in paper titles and abs
 
 ## Overview
 
-Novelty is an important dimension for understanding the innovative contributions of academic papers. However, novelty may be reflected in different types of contributions and at different levels of granularity.
+Novelty is an important dimension for understanding the innovative contributions of academic papers. However, novelty can take different forms and be expressed at different levels of granularity.
 
-NovClass organizes academic novelty into first-level categories and second-level subcategories.
+This project develops NovClass, a multi-level novelty taxonomy for systematically identifying and organizing different types of novelty in academic papers. It also evaluates the effectiveness of pre-trained language models and large language models for automatic novelty classification.
 
 ### First-Level Categories
 
@@ -38,9 +38,8 @@ Theory innovation is further divided into:
 
 Result innovation is not further divided into second-level subcategories.
 
-Given the title and abstract of an academic paper, the models predict one or more first-level novelty categories and, where applicable, the corresponding second-level subcategories.
+Given the title and abstract of an academic paper, the models perform first-level multi-label classification and, where applicable, branch-specific second-level single-label classification. A paper may contain multiple first-level novelty types, while each applicable method or theory innovation category is assigned one corresponding second-level subcategory.
 
-The task is formulated as a hierarchical multi-label classification problem because one paper may contain multiple types of novelty.
 
 ---
 
@@ -52,10 +51,12 @@ NovClass/
 ├── data/
 │   ├── sample.csv
 │   └── sample.jsonl
+├── scripts/
+│   └── run_large_language_models_train.sh
 └── src/
-    ├── roberta_base_train_EN.py
-    ├── llm_train.py
-    └── llm_evaluate.py
+    ├── pretrained_language_models.py
+    ├── large_language_models_train.py
+    └── large_language_models_evaluate.py
 ```
 
 ---
@@ -79,8 +80,8 @@ This repository provides representative implementations for two model families.
 
 | Model Family | Implementation | Task |
 |---|---|---|
-| Pre-trained language model | RoBERTa-base | Multi-level novelty classification |
-| Large language model | Llama 3.1 8B Instruct | Multi-level novelty classification |
+| Pre-trained language model | RoBERTa-base, BERT-base, SciBERT | Multi-level novelty classification |
+| Large language model | DeepSeek LLM 7B Base, Qwen3-8B, Llama 3.1 8B Instruct | Multi-level novelty classification |
 
 This repository implements the same multi-level novelty classification task using two model families: pre-trained language models and large language models.
 
@@ -92,17 +93,16 @@ Both model families are used for:
 
 ###  Pre-trained Language Model
 
-`src/roberta_base_train_EN.py` provides the training and evaluation pipeline for RoBERTa-base.
+`src/pretrained_language_models.py` provides the training and evaluation pipeline for RoBERTa-base, BERT-base, and SciBERT.
 
-The first-level task is implemented as a multi-label classification task. The second-level method and theory tasks are implemented as two separate three-class classification tasks.
+
 
 ###  Large Language Model
 
-`src/llm_train.py` provides the LoRA/QLoRA fine-tuning pipeline for instruction-tuned large language models.
+`src/large_language_models_train.py` provides the LoRA/QLoRA fine-tuning pipeline for instruction-tuned large language models.
 
-`src/llm_evaluate.py` loads the base model and the trained LoRA adapter, generates first- and second-level novelty classification results, and calculates evaluation metrics.
+`src/large_language_models_evaluate.py` loads the base model and the trained LoRA adapter, generates first- and second-level novelty classification results, and calculates evaluation metrics.
 
-Unlike the RoBERTa-based implementation, the large language model produces first- and second-level labels through a unified instruction-based classification format.
 
 Both model families are evaluated using precision, recall, and F1 score at the category and overall levels.
 ## 🧾 Data Format
@@ -129,16 +129,6 @@ Each row represents one academic paper. The `title+abstract` column contains the
 The value `1` indicates that the corresponding novelty category is present, while `0` indicates that it is absent.
 
 A paper may contain more than one first-level novelty category. Therefore, the first-level labels are not mutually exclusive.
-
-Example:
-
-```csv
-title+abstract,new-method,new-theory,new-result,method-proposed,method-improvement,method-application,theory-proposed,theory-improvement,theory-application
-"Example Paper A<abstract>This study introduces a new indexing procedure and reports a new evaluation finding.",1,0,1,1,0,0,0,0,0
-"Example Paper B<abstract>This study applies an established conceptual framework to a new information-sharing context.",0,1,0,0,0,0,0,0,1
-"Example Paper C<abstract>This study combines two analysis procedures to improve classification performance.",1,0,0,0,1,0,0,0,0
-```
-
 ---
 
 ### JSONL Format
@@ -153,33 +143,8 @@ Each line contains one independent JSON object with the following fields:
 | `input` | The title and abstract of the paper to be classified |
 | `output` | The corresponding novelty classification result |
 
-Example:
-
-```json
-{
-  "instruction": "### Novelty Classification System\nClassify the following paper according to the NovClass taxonomy and return all applicable categories in the required format.",
-  "input": "Example Paper A<abstract>This study introduces a new indexing procedure and reports a new evaluation finding.",
-  "output": "### Output - Novelty Type (NT): first-layer: New Method; second-layer: Method-proposed, first-layer: New Result"
-}
-```
-
-In a JSONL file, each JSON object is stored on a separate line.
-
 ---
 
-## Output Format
-
-The large language model produces the classification result using a fixed output prefix. When multiple novelty types are identified, the labels are separated by commas.
-
-Example:
-
-```text
-### Output - Novelty Type (NT): first-layer: New Method; second-layer: Method-application, first-layer: New Result
-```
-
-Result innovation has no second-level subcategory. If no supported novelty category is identified, the output is `None`.
-
----
 
 ## Installation
 
@@ -195,9 +160,9 @@ The exact package versions may be adjusted according to the local CUDA, PyTorch,
 
 ## 🚀 Quick Start
 
-### Train and Evaluate RoBERTa-base
+### Train and Evaluate Pre-trained Language Models
 
-Before running the RoBERTa script, prepare the following CSV files according to the structure demonstrated in `data/sample.csv`:
+Before running the pre-trained language model script, prepare the following CSV files according to the structure demonstrated in `data/sample.csv`:
 
 ```text
 data/train.csv
@@ -208,7 +173,7 @@ data/test.csv
 Run the script from the repository root directory:
 
 ```bash
-python src/roberta_base_train_EN.py
+python src/pretrained_language_models.py
 ```
 
 The script trains and evaluates:
@@ -227,63 +192,28 @@ The complete training, validation, and test CSV files are not included in this r
 
 Prepare the training and validation files according to the structure demonstrated in `data/sample.jsonl`.
 
-Example:
+The complete training command and hyperparameter settings are provided in:
 
-```bash
-python src/llm_train.py \
-  --model_name_or_path meta-llama/Meta-Llama-3.1-8B-Instruct \
-  --seed 100 \
-  --train_path /path/to/train.jsonl \
-  --test_path /path/to/test.jsonl \
-  --add_special_tokens False \
-  --append_concat_token False \
-  --splits train,test \
-  --max_seq_len 2048 \
-  --max_src_length 2500 \
-  --num_train_epochs 3 \
-  --logging_steps 50 \
-  --log_level info \
-  --logging_strategy steps \
-  --eval_strategy epoch \
-  --save_strategy steps \
-  --save_steps 500 \
-  --bf16 True \
-  --packing False \
-  --learning_rate 1e-4 \
-  --lr_scheduler_type cosine \
-  --weight_decay 1e-4 \
-  --warmup_ratio 0.0 \
-  --max_grad_norm 1.0 \
-  --output_dir outputs/llama_output \
-  --per_device_train_batch_size 1 \
-  --per_device_eval_batch_size 1 \
-  --gradient_accumulation_steps 1 \
-  --gradient_checkpointing True \
-  --use_reentrant False \
-  --use_liger_kernel False \
-  --use_flash_attn False \
-  --use_peft_lora True \
-  --lora_r 8 \
-  --lora_alpha 16 \
-  --lora_dropout 0.1 \
-  --lora_target_modules q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj \
-  --use_4bit_quantization True \
-  --use_nested_quant True \
-  --bnb_4bit_quant_type nf4 \
-  --bnb_4bit_compute_dtype bfloat16 \
-  --bnb_4bit_quant_storage_dtype bfloat16
+```text
+scripts/run_large_language_models_train.sh
 ```
 
+Run the script from the repository root directory:
 
-The model identifier, dataset paths, output directory, and training parameters can be modified according to the available computing environment.
+```bash
+bash scripts/run_large_language_models_train.sh
+```
+
+The model identifier, dataset paths, and output directory in the script should be modified according to the local computing environment.
 
 The `data/sample.jsonl` file is provided only to demonstrate the required data structure and should not be treated as a complete training dataset.
+
 
 ---
 
 ### Evaluate a Fine-Tuned Large Language Model
 
-Before running the evaluation script, modify the following configuration in `src/llm_evaluate.py`:
+Before running the evaluation script, modify the following configuration in `src/large_language_models_evaluate.py`:
 
 ```python
 BASE_MODEL_DIR = "meta-llama/Meta-Llama-3.1-8B-Instruct"
@@ -300,7 +230,7 @@ VAL_PATH = DATA_DIR / "sample.jsonl"
 Then run:
 
 ```bash
-python src/llm_evaluate.py
+python src/large_language_models_evaluate.py
 ```
 
 The script generates prediction records and calculates per-class, micro-averaged, and macro-averaged evaluation metrics.
