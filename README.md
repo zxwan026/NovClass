@@ -148,7 +148,7 @@ Each line contains one independent JSON object with the following fields:
 ---
 
 
-##💡 Installation
+## 💡 Installation
 
 Install the required Python packages:
 
