@@ -129,6 +129,7 @@ Each row represents one academic paper. The `title+abstract` column contains the
 The value `1` indicates that the corresponding novelty category is present, while `0` indicates that it is absent.
 
 A paper may contain more than one first-level novelty category. Therefore, the first-level labels are not mutually exclusive.
+
 ---
 
 ### JSONL Format
