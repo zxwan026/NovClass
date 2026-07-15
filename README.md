@@ -85,7 +85,6 @@ This repository provides representative implementations for two model families.
 | Pre-trained language model | RoBERTa-base, BERT-base, SciBERT | Multi-level novelty classification |
 | Large language model | DeepSeek LLM 7B Base, Qwen3-8B-Instruct, Llama 3.1 8B Instruct | Multi-level novelty classification |
 
-This repository implements the same multi-level novelty classification task using two model families: pre-trained language models and large language models.
 
 Both model families are used for:
 
