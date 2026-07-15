@@ -100,7 +100,7 @@ Both model families are used for:
 
 ### Large Language Model
 
-`src/llm_train.py` provides the LoRA/QLoRA fine-tuning pipeline for large language models.
+`src/llm_train.py` provides the QLoRA fine-tuning pipeline for large language models.
 
 `src/llm_evaluate.py` loads the base model and the trained LoRA adapter, generates first- and second-level novelty classification results, and calculates evaluation metrics.
 
@@ -187,12 +187,6 @@ Run the script from the repository root directory:
 ```bash
 bash scripts/run_plm_train_evaluate.sh
 ```
-
-The script trains and evaluates:
-
-1. the first-level multi-label classification model;
-2. the method innovation second-level classification model;
-3. the theory innovation second-level classification model.
 
 Training outputs and model checkpoints are saved to an automatically generated `outputs/` directory.
 
